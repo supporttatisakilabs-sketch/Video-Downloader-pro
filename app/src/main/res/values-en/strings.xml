@@ -1,0 +1,174 @@
+<resources>
+    <!-- Engine status -->
+    <string name="engine_initializing">Initializing engine…</string>
+    <string name="engine_ready">Engine ready</string>
+    <string name="engine_ready_with_version">Engine ready (%1$s)</string>
+    <string name="engine_failed">Engine error</string>
+    <string name="engine_waiting_hint">Downloads are disabled until YoutubeDL and FFmpeg are ready.</string>
+    <string name="retry_engine_init">Retry</string>
+    <string name="engine_updating">Updating engine…</string>
+    <string name="engine_update_done">Engine updated (%1$s)</string>
+    <string name="engine_update_latest">Already on the latest version (%1$s)</string>
+    <string name="engine_update_failed">Engine update failed: %1$s</string>
+    <string name="engine_version_label">Current version: %1$s</string>
+    <string name="engine_version_unknown">Version unknown</string>
+    <string name="engine_latest_fallback">latest</string>
+    <string name="engine_not_ready_wait">The engine is still initializing. Please wait a moment.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_me">Me</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Save your own videos easily</string>
+    <string name="search_or_url_placeholder">Paste or enter a video link…</string>
+    <string name="site_shortcuts_title">Quick site shortcuts</string>
+    <string name="recent_downloads_title">Recent downloads</string>
+    <string name="recent_empty_title">No downloads yet</string>
+    <string name="recent_empty_hint">Paste a link above or open a video page in the Browser tab.</string>
+    <string name="see_all">See all</string>
+
+    <!-- Browser -->
+    <string name="browser_url_placeholder">Enter web address…</string>
+    <string name="cd_browser_back">Go back</string>
+    <string name="cd_browser_forward">Go forward</string>
+    <string name="cd_browser_refresh">Refresh page</string>
+    <string name="cd_browser_go">Go to address</string>
+    <string name="browser_fab_download">Download</string>
+    <string name="browser_no_video_detected">Open a video page to enable Download</string>
+    <string name="browser_video_detected">Video detected — tap to download</string>
+    <string name="browser_prefetch_loading">Pre-loading video info…</string>
+    <string name="browser_prefetch_ready">Ready — opens instantly</string>
+    <string name="cd_prefetch_ready">Video info ready</string>
+
+    <!-- Downloads -->
+    <string name="downloads_tab_running">Running</string>
+    <string name="downloads_tab_completed">Completed</string>
+    <string name="running_empty_title">No running downloads</string>
+    <string name="running_empty_hint">New downloads will show live progress, speed, and ETA here.</string>
+    <string name="completed_empty_title">No completed downloads</string>
+    <string name="completed_empty_hint">Finished files will appear here once saved.</string>
+    <string name="status_queued">Queued</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_completed">Completed</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_share">Share</string>
+    <string name="action_delete">Delete</string>
+    <string name="delete_dialog_title">Remove from list?</string>
+    <string name="delete_dialog_message">“%1$s” will be removed from download history. (The file in your Downloads folder stays safe.)</string>
+    <string name="dialog_confirm">Remove</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="queued_snackbar">Added to download queue.</string>
+    <string name="wifi_only_blocked">“Download on Wi-Fi only” is enabled. Connect to Wi-Fi or change it in Settings.</string>
+    <string name="share_file_error">No compatible app found to share this file, or the file was removed.</string>
+
+    <!-- Me / Library -->
+    <string name="me_title">My Library</string>
+    <string name="me_subtitle">Downloaded videos and music</string>
+    <string name="library_videos_tab">Videos (%1$d)</string>
+    <string name="library_music_tab">Music (%1$d)</string>
+    <string name="library_videos_empty">No downloaded videos yet.</string>
+    <string name="library_music_empty">No downloaded audio/music yet.</string>
+
+    <!-- Dedicated Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="cd_open_settings">Open Settings</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="settings_group_general">General &amp; Language</string>
+    <string name="settings_group_downloads">Downloads</string>
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="settings_group_engine">Downloader Engine</string>
+    <string name="setting_language">App language</string>
+    <string name="setting_language_desc">Choose Bangla or English</string>
+    <string name="language_dialog_title">Select language</string>
+    <string name="language_option_bn_desc">Default language</string>
+    <string name="language_option_en_desc">English language</string>
+    <string name="setting_default_quality">Default quality</string>
+    <string name="setting_default_quality_desc">Pre-selected when opening the download sheet</string>
+    <string name="quality_pref_ask">Ask every time</string>
+    <string name="quality_pref_1080">1080p MP4</string>
+    <string name="quality_pref_720">720p MP4</string>
+    <string name="quality_pref_480">480p MP4</string>
+    <string name="quality_pref_audio">Audio only (M4A)</string>
+    <string name="setting_wifi_only">Download on Wi-Fi only</string>
+    <string name="setting_wifi_only_desc">Save mobile data by downloading only over Wi-Fi</string>
+    <string name="setting_dark_mode">Dark mode</string>
+    <string name="setting_dark_mode_desc">Use the deep slate dark theme for comfortable viewing</string>
+    <string name="setting_update_engine">Update engine</string>
+    <string name="setting_update_engine_desc">Fetch the latest yt-dlp extractor updates</string>
+    <string name="action_update_now">Update</string>
+
+    <!-- Format bottom sheet & dynamic format labels -->
+    <string name="sheet_title">Select download quality</string>
+    <string name="sheet_fetching">Fetching video info and available qualities…</string>
+    <string name="sheet_close">Close</string>
+    <string name="format_best_mp4">Best available MP4</string>
+    <string name="format_video_height_mp4">%1$dp MP4</string>
+    <string name="format_detail_merge">Video + Audio merge • MP4</string>
+    <string name="format_detail_source">Source: %1$s</string>
+    <string name="format_detail_merge_tag">Merge</string>
+    <string name="format_detail_audio_m4a">FFmpeg extract • M4A</string>
+    <string name="default_video_title">Video</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Download progress</string>
+    <string name="notif_channel_desc">Shows status of active video and audio downloads</string>
+    <string name="notif_preparing">Preparing download…</string>
+    <string name="notif_merging">Merging with FFmpeg…</string>
+    <string name="notif_exporting">Saving to Downloads…</string>
+    <string name="notif_completed">Download complete: %1$s</string>
+    <string name="notif_failed">Download failed: %1$s</string>
+
+    <!-- URL input -->
+    <string name="action_paste">Paste</string>
+    <string name="action_fetch">Fetch</string>
+    <string name="cd_clear_url">Clear link</string>
+    <string name="cd_paste_url">Paste from clipboard</string>
+    <string name="clipboard_empty">No link found on the clipboard.</string>
+    <string name="invalid_url_error">Please enter a valid http or https video link.</string>
+
+    <!-- Fetched info & quality -->
+    <string name="audio_only_m4a">Audio only (M4A)</string>
+    <string name="size_unknown">Size unknown</string>
+    <string name="duration_label">Duration: %1$s</string>
+    <string name="action_download">Start download</string>
+    <string name="cd_video_thumbnail">Video thumbnail</string>
+    <string name="no_formats_warning">Detailed format list unavailable; showing safe MP4/M4A options.</string>
+
+    <!-- Download state -->
+    <string name="phase_preparing">Preparing download…</string>
+    <string name="phase_downloading">Downloading…</string>
+    <string name="phase_merging">Merging with FFmpeg…</string>
+    <string name="phase_exporting">Copying to Downloads…</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_open_file">Open</string>
+    <string name="storage_permission_denied">Storage permission is required to save to Downloads on Android 9 and below.</string>
+    <string name="open_file_error">No compatible app found to open this file, or the file was removed.</string>
+
+    <!-- Mapped error messages -->
+    <string name="err_no_internet">No internet connection. Please check your connection.</string>
+    <string name="err_native_engine">Native engine failed to load or run. Copy the log in Settings to inspect.</string>
+    <string name="err_network">Could not complete due to a network issue. Please check your internet connection.</string>
+    <string name="err_unavailable">This video is private, removed, or unavailable.</string>
+    <string name="err_login_required">This link requires signing in to access.</string>
+    <string name="err_unsupported_url">This link is not currently supported by the downloader engine.</string>
+    <string name="err_no_space">Not enough free storage space on the device.</string>
+    <string name="err_ffmpeg">FFmpeg could not merge the video and audio streams.</string>
+    <string name="err_with_detail">Error: %1$s</string>
+    <string name="err_unknown">An unknown error occurred. Check the log in Settings.</string>
+    <string name="err_download_failed">Download failed.</string>
+
+    <!-- Diagnostic / Error log -->
+    <string name="log_section_title">Error &amp; execution log</string>
+    <string name="action_copy_log">Copy log</string>
+    <string name="log_empty">No logs yet. Real output from engine init, Fetch, and Download will appear here.</string>
+    <string name="log_copied">Log copied to clipboard.</string>
+    <string name="cd_copy_log">Copy error log</string>
+    <string name="cd_clear_log">Clear error log</string>
+</resources>

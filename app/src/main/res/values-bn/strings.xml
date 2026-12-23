@@ -1,0 +1,174 @@
+<resources>
+    <!-- Engine status -->
+    <string name="engine_initializing">ইঞ্জিন প্রস্তুত হচ্ছে…</string>
+    <string name="engine_ready">ইঞ্জিন প্রস্তুত</string>
+    <string name="engine_ready_with_version">ইঞ্জিন প্রস্তুত (%1$s)</string>
+    <string name="engine_failed">ইঞ্জিন ত্রুটি</string>
+    <string name="engine_waiting_hint">YoutubeDL ও FFmpeg প্রস্তুত না হওয়া পর্যন্ত ডাউনলোড বন্ধ আছে।</string>
+    <string name="retry_engine_init">পুনরায় চেষ্টা</string>
+    <string name="engine_updating">ইঞ্জিন আপডেট হচ্ছে…</string>
+    <string name="engine_update_done">ইঞ্জিন আপডেট সম্পন্ন (%1$s)</string>
+    <string name="engine_update_latest">আগে থেকেই সর্বশেষ সংস্করণে আছে (%1$s)</string>
+    <string name="engine_update_failed">ইঞ্জিন আপডেট ব্যর্থ হয়েছে: %1$s</string>
+    <string name="engine_version_label">বর্তমান সংস্করণ: %1$s</string>
+    <string name="engine_version_unknown">সংস্করণ অজানা</string>
+    <string name="engine_latest_fallback">সর্বশেষ</string>
+    <string name="engine_not_ready_wait">ইঞ্জিন এখনো প্রস্তুত হচ্ছে, অনুগ্রহ করে একটু অপেক্ষা করুন।</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_browser">ব্রাউজার</string>
+    <string name="nav_downloads">ডাউনলোড</string>
+    <string name="nav_me">আমি</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">নিজের ভিডিও সহজেই সংরক্ষণ করুন</string>
+    <string name="search_or_url_placeholder">ভিডিও লিঙ্ক পেস্ট করুন বা লিখুন…</string>
+    <string name="site_shortcuts_title">দ্রুত সাইট শর্টকাট</string>
+    <string name="recent_downloads_title">সাম্প্রতিক ডাউনলোড</string>
+    <string name="recent_empty_title">এখনো কোনো ডাউনলোড নেই</string>
+    <string name="recent_empty_hint">উপরে লিঙ্ক পেস্ট করুন অথবা ব্রাউজার থেকে একটি ভিডিও পেজ খুলুন।</string>
+    <string name="see_all">সব দেখুন</string>
+
+    <!-- Browser -->
+    <string name="browser_url_placeholder">ওয়েব ঠিকানা লিখুন…</string>
+    <string name="cd_browser_back">পেছনে যান</string>
+    <string name="cd_browser_forward">সামনে যান</string>
+    <string name="cd_browser_refresh">রিফ্রেশ করুন</string>
+    <string name="cd_browser_go">ঠিকানায় যান</string>
+    <string name="browser_fab_download">ডাউনলোড</string>
+    <string name="browser_no_video_detected">ভিডিও পেজ খুললে ডাউনলোড বোতাম সক্রিয় হবে</string>
+    <string name="browser_video_detected">ভিডিও পাওয়া গেছে — ডাউনলোড করতে ট্যাপ করুন</string>
+    <string name="browser_prefetch_loading">তথ্য আগে থেকে লোড হচ্ছে…</string>
+    <string name="browser_prefetch_ready">তথ্য প্রস্তুত — সাথে সাথে খুলবে</string>
+    <string name="cd_prefetch_ready">ভিডিও তথ্য প্রস্তুত</string>
+
+    <!-- Downloads -->
+    <string name="downloads_tab_running">চলমান</string>
+    <string name="downloads_tab_completed">সম্পন্ন</string>
+    <string name="running_empty_title">চলমান কোনো ডাউনলোড নেই</string>
+    <string name="running_empty_hint">নতুন ভিডিও যুক্ত করলে এখানে অগ্রগতি, গতি ও বাকি সময় দেখাবে।</string>
+    <string name="completed_empty_title">সম্পন্ন ডাউনলোড নেই</string>
+    <string name="completed_empty_hint">ডাউনলোড শেষ হলে ফাইলগুলো এখানে সংরক্ষিত থাকবে।</string>
+    <string name="status_queued">অপেক্ষমান</string>
+    <string name="status_paused">বিরত</string>
+    <string name="status_cancelled">বাতিল</string>
+    <string name="status_failed">ব্যর্থ</string>
+    <string name="status_completed">সম্পন্ন</string>
+    <string name="action_pause">বিরতি</string>
+    <string name="action_resume">পুনরায় শুরু</string>
+    <string name="action_retry">আবার চেষ্টা</string>
+    <string name="action_share">শেয়ার</string>
+    <string name="action_delete">মুছুন</string>
+    <string name="delete_dialog_title">তালিকা থেকে মুছবেন?</string>
+    <string name="delete_dialog_message">“%1$s” ডাউনলোড ইতিহাস থেকে সরানো হবে। (ফোনের Downloads ফোল্ডারের ফাইল নিরাপদ থাকবে।)</string>
+    <string name="dialog_confirm">হ্যাঁ, মুছুন</string>
+    <string name="dialog_cancel">থাকুক</string>
+    <string name="queued_snackbar">ডাউনলোড কিউতে যুক্ত হয়েছে।</string>
+    <string name="wifi_only_blocked">“শুধু ওয়াই-ফাইতে ডাউনলোড” চালু আছে। Wi-Fi সংযোগ করুন অথবা সেটিংস পরিবর্তন করুন।</string>
+    <string name="share_file_error">ফাইল শেয়ার করার উপযোগী অ্যাপ পাওয়া যায়নি বা ফাইলটি মুছে গেছে।</string>
+
+    <!-- Me / Library -->
+    <string name="me_title">আমার লাইব্রেরি</string>
+    <string name="me_subtitle">ডাউনলোড করা ভিডিও ও মিউজিক</string>
+    <string name="library_videos_tab">ভিডিও (%1$d)</string>
+    <string name="library_music_tab">মিউজিক (%1$d)</string>
+    <string name="library_videos_empty">এখনো কোনো ভিডিও ডাউনলোড হয়নি।</string>
+    <string name="library_music_empty">এখনো কোনো অডিও/মিউজিক ডাউনলোড হয়নি।</string>
+
+    <!-- Dedicated Settings Screen -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="cd_open_settings">সেটিংস খুলুন</string>
+    <string name="cd_navigate_back">পেছনে যান</string>
+    <string name="settings_group_general">সাধারণ ও ভাষা</string>
+    <string name="settings_group_downloads">ডাউনলোড সেটিংস</string>
+    <string name="settings_group_appearance">অ্যাপিয়ারেন্স</string>
+    <string name="settings_group_engine">ডাউনলোডার ইঞ্জিন</string>
+    <string name="setting_language">অ্যাপের ভাষা</string>
+    <string name="setting_language_desc">বাংলা অথবা ইংরেজি বেছে নিন</string>
+    <string name="language_dialog_title">ভাষা নির্বাচন করুন</string>
+    <string name="language_option_bn_desc">ডিফল্ট ভাষা</string>
+    <string name="language_option_en_desc">ইংরেজি ভাষা</string>
+    <string name="setting_default_quality">ডিফল্ট কোয়ালিটি</string>
+    <string name="setting_default_quality_desc">ডাউনলোড শিট খোলার সময় আগে থেকে নির্বাচিত থাকবে</string>
+    <string name="quality_pref_ask">সবসময় জিজ্ঞাসা করুন</string>
+    <string name="quality_pref_1080">1080p MP4</string>
+    <string name="quality_pref_720">720p MP4</string>
+    <string name="quality_pref_480">480p MP4</string>
+    <string name="quality_pref_audio">শুধু অডিও (M4A)</string>
+    <string name="setting_wifi_only">শুধু ওয়াই-ফাইতে ডাউনলোড</string>
+    <string name="setting_wifi_only_desc">মোবাইল ডেটা বাঁচাতে কেবল Wi-Fi তে ডাউনলোড চলবে</string>
+    <string name="setting_dark_mode">ডার্ক মোড</string>
+    <string name="setting_dark_mode_desc">চোখের আরামের জন্য গাঢ় স্লেট থিম ব্যবহার করুন</string>
+    <string name="setting_update_engine">ইঞ্জিন আপডেট করুন</string>
+    <string name="setting_update_engine_desc">সর্বশেষ yt-dlp এক্সট্রাক্টর ডাউনলোড করতে আপডেট করুন</string>
+    <string name="action_update_now">আপডেট</string>
+
+    <!-- Format bottom sheet & dynamic format labels -->
+    <string name="sheet_title">ডাউনলোড কোয়ালিটি নির্বাচন</string>
+    <string name="sheet_fetching">ভিডিও তথ্য ও উপলব্ধ কোয়ালিটি আনা হচ্ছে…</string>
+    <string name="sheet_close">বন্ধ করুন</string>
+    <string name="format_best_mp4">সর্বোচ্চ উপলব্ধ MP4</string>
+    <string name="format_video_height_mp4">%1$dp MP4</string>
+    <string name="format_detail_merge">ভিডিও + অডিও মার্জ • MP4</string>
+    <string name="format_detail_source">সোর্স: %1$s</string>
+    <string name="format_detail_merge_tag">মার্জ</string>
+    <string name="format_detail_audio_m4a">FFmpeg এক্সট্র্যাক্ট • M4A</string>
+    <string name="default_video_title">ভিডিও</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">ডাউনলোড অগ্রগতি</string>
+    <string name="notif_channel_desc">চলমান ভিডিও ও অডিও ডাউনলোডের অবস্থা দেখায়</string>
+    <string name="notif_preparing">ডাউনলোড প্রস্তুত হচ্ছে…</string>
+    <string name="notif_merging">FFmpeg দিয়ে মার্জ হচ্ছে…</string>
+    <string name="notif_exporting">Downloads-এ সংরক্ষণ হচ্ছে…</string>
+    <string name="notif_completed">ডাউনলোড সম্পন্ন: %1$s</string>
+    <string name="notif_failed">ডাউনলোড ব্যর্থ: %1$s</string>
+
+    <!-- URL input -->
+    <string name="action_paste">পেস্ট</string>
+    <string name="action_fetch">খুঁজুন</string>
+    <string name="cd_clear_url">লিঙ্ক মুছুন</string>
+    <string name="cd_paste_url">ক্লিপবোর্ড থেকে পেস্ট করুন</string>
+    <string name="clipboard_empty">ক্লিপবোর্ডে কোনো লিঙ্ক পাওয়া যায়নি।</string>
+    <string name="invalid_url_error">অনুগ্রহ করে একটি সঠিক http বা https ভিডিও লিঙ্ক দিন।</string>
+
+    <!-- Fetched info & quality -->
+    <string name="audio_only_m4a">শুধু অডিও (M4A)</string>
+    <string name="size_unknown">সাইজ অজানা</string>
+    <string name="duration_label">সময়: %1$s</string>
+    <string name="action_download">ডাউনলোড শুরু করুন</string>
+    <string name="cd_video_thumbnail">ভিডিও থাম্বনেইল</string>
+    <string name="no_formats_warning">বিস্তারিত ফরম্যাট তালিকা পাওয়া যায়নি; নিরাপদ MP4/M4A অপশন দেখানো হচ্ছে।</string>
+
+    <!-- Download state -->
+    <string name="phase_preparing">ডাউনলোড প্রস্তুত হচ্ছে…</string>
+    <string name="phase_downloading">ডাউনলোড হচ্ছে…</string>
+    <string name="phase_merging">FFmpeg দিয়ে মার্জ হচ্ছে…</string>
+    <string name="phase_exporting">Downloads ফোল্ডারে কপি হচ্ছে…</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="action_open_file">ওপেন</string>
+    <string name="storage_permission_denied">Android 9 বা তার নিচে Downloads-এ সেভ করতে স্টোরেজ পারমিশন প্রয়োজন।</string>
+    <string name="open_file_error">ফাইল ওপেন করার উপযোগী অ্যাপ পাওয়া যায়নি বা ফাইলটি মুছে ফেলা হয়েছে।</string>
+
+    <!-- Mapped error messages -->
+    <string name="err_no_internet">ইন্টারনেট সংযোগ পাওয়া যায়নি। সংযোগ পরীক্ষা করুন।</string>
+    <string name="err_native_engine">নেটিভ ইঞ্জিন লোড বা চালানো যায়নি। সেটিংসের লগ কপি করে দেখুন।</string>
+    <string name="err_network">নেটওয়ার্ক সমস্যার কারণে সম্পন্ন করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</string>
+    <string name="err_unavailable">ভিডিওটি প্রাইভেট, মুছে ফেলা হয়েছে বা উপলব্ধ নয়।</string>
+    <string name="err_login_required">এই লিঙ্কটি খুলতে লগইন প্রয়োজন।</string>
+    <string name="err_unsupported_url">এই লিঙ্কটি বর্তমানে ডাউনলোডার ইঞ্জিনে সাপোর্টেড নয়।</string>
+    <string name="err_no_space">ফোনে পর্যাপ্ত খালি স্টোরেজ নেই।</string>
+    <string name="err_ffmpeg">FFmpeg দিয়ে ভিডিও/অডিও মার্জ করা যায়নি।</string>
+    <string name="err_with_detail">ত্রুটি: %1$s</string>
+    <string name="err_unknown">অজানা ত্রুটি হয়েছে। সেটিংসের লগ দেখুন।</string>
+    <string name="err_download_failed">ডাউনলোড ব্যর্থ হয়েছে।</string>
+
+    <!-- Diagnostic / Error log -->
+    <string name="log_section_title">ত্রুটি ও এক্সিকিউশন লগ</string>
+    <string name="action_copy_log">লগ কপি</string>
+    <string name="log_empty">এখনো কোনো লগ নেই। ইঞ্জিন চালু, Fetch বা Download করলে এখানে আসল আউটপুট দেখাবে।</string>
+    <string name="log_copied">লগ ক্লিপবোর্ডে কপি হয়েছে।</string>
+    <string name="cd_copy_log">ত্রুটি লগ কপি করুন</string>
+    <string name="cd_clear_log">ত্রুটি লগ মুছুন</string>
+</resources>

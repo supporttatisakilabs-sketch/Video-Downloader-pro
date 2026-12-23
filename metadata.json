@@ -1,0 +1,6 @@
+{
+  "name": "Video Downloader pro",
+  "description": "Personal Bangla video and audio downloader powered by youtubedl-android and FFmpeg.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
