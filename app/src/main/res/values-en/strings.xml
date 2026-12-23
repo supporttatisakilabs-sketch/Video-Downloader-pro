@@ -107,10 +107,16 @@
     <!-- Format bottom sheet & dynamic format labels -->
     <string name="sheet_title">Select download quality</string>
     <string name="sheet_fetching">Fetching video info and available qualities…</string>
+    <string name="sheet_checking_exact">Checking exact formats &amp; sizes…</string>
+    <string name="sheet_direct_stream_badge">Direct stream detected — ready instantly</string>
+    <string name="size_checking">Checking…</string>
     <string name="sheet_close">Close</string>
     <string name="format_best_mp4">Best available MP4</string>
     <string name="format_video_height_mp4">%1$dp MP4</string>
+    <string name="format_direct_video">Direct video (%1$s)</string>
     <string name="format_detail_merge">Video + Audio merge • MP4</string>
+    <string name="format_detail_preset">Quick preset • picks best matching stream</string>
+    <string name="format_detail_direct">Direct stream • %1$s</string>
     <string name="format_detail_source">Source: %1$s</string>
     <string name="format_detail_merge_tag">Merge</string>
     <string name="format_detail_audio_m4a">FFmpeg extract • M4A</string>

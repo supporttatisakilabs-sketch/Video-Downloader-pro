@@ -69,6 +69,10 @@ object EngineErrorMapper {
 fun formatLabelOf(format: AvailableFormat): String {
     return when {
         format.isAudioOnly -> stringResource(R.string.audio_only_m4a)
+        format.isDirectStream -> stringResource(
+            R.string.format_direct_video,
+            (format.sourceExt ?: format.extension).uppercase()
+        )
         format.height != null -> stringResource(R.string.format_video_height_mp4, format.height)
         else -> stringResource(R.string.format_best_mp4)
     }
@@ -77,6 +81,11 @@ fun formatLabelOf(format: AvailableFormat): String {
 @Composable
 fun formatDetailOf(format: AvailableFormat): String {
     return when {
+        format.isDirectStream -> stringResource(
+            R.string.format_detail_direct,
+            (format.sourceExt ?: format.extension).uppercase()
+        )
+        format.isPreset -> stringResource(R.string.format_detail_preset)
         format.isAudioOnly -> stringResource(R.string.format_detail_audio_m4a)
         format.isFallbackBestVideo -> stringResource(R.string.format_detail_merge)
         else -> buildList {

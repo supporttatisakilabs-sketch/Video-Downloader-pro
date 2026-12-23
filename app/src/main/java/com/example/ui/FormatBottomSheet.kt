@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AudioFile
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -59,7 +60,12 @@ import com.example.ui.theme.JetBrainsMonoFontFamily
 sealed interface SheetFetchState {
     data object Hidden : SheetFetchState
     data class Loading(val url: String) : SheetFetchState
-    data class Ready(val media: FetchedMedia, val selectedFormatId: String) : SheetFetchState
+    data class Ready(
+        val media: FetchedMedia,
+        val selectedFormatId: String,
+        val isCheckingExact: Boolean = false,
+        val isDirectStream: Boolean = false
+    ) : SheetFetchState
     data class Error(val url: String, val errorText: UiText) : SheetFetchState
 }
 
@@ -213,6 +219,57 @@ fun FormatBottomSheet(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
+                    if (state.isDirectStream) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.sheet_direct_stream_badge),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    } else if (state.isCheckingExact) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = stringResource(R.string.sheet_checking_exact),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
                     if (media.usedFallbackFormats) {
                         Text(
                             text = stringResource(R.string.no_formats_warning),
@@ -268,7 +325,11 @@ private fun SheetFormatRow(
     onSelect: () -> Unit
 ) {
     val sizeText = MediaFormatters.formatBytes(format.fileSizeBytes)
-        ?: stringResource(R.string.size_unknown)
+        ?: if (format.isPreset) {
+            stringResource(R.string.size_checking)
+        } else {
+            stringResource(R.string.size_unknown)
+        }
     val bgColor = if (selected) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
     } else {

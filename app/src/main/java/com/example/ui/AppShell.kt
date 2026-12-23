@@ -92,6 +92,7 @@ fun AppShell(viewModel: MainViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val logs by viewModel.logs.collectAsStateWithLifecycle()
     val prefetchStatuses by viewModel.prefetchStatuses.collectAsStateWithLifecycle()
+    val directStreamKeys by viewModel.directStreamKeys.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -296,9 +297,12 @@ fun AppShell(viewModel: MainViewModel) {
                             pendingTargetUrl = browserTargetUrl,
                             onUrlChanged = viewModel::updateLastBrowserUrl,
                             onVideoPlayDetected = viewModel::onBrowserVideoPlayDetected,
+                            onPageMetaDetected = viewModel::onBrowserPageMeta,
+                            onDirectStreamDetected = viewModel::onDirectStreamDetected,
                             onTargetUrlConsumed = viewModel::consumeBrowserTargetUrl,
                             isEngineReady = engineStatus is EngineStatus.Ready,
                             prefetchStatuses = prefetchStatuses,
+                            directStreamKeys = directStreamKeys,
                             onDownloadCurrentUrl = viewModel::openFetchSheet
                         )
 

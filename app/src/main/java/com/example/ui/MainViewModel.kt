@@ -11,13 +11,16 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.core.AvailableFormat
 import com.example.core.DiagnosticLogger
+import com.example.core.DirectMediaStream
 import com.example.core.EngineErrorMapper
 import com.example.core.EngineStatus
 import com.example.core.EngineUpdateResult
+import com.example.core.FastMetadataProvider
 import com.example.core.FetchedMedia
 import com.example.core.LogEntry
 import com.example.core.MediaFormatters
 import com.example.core.MediaPrefetchCoordinator
+import com.example.core.PageMetaHint
 import com.example.core.PrefetchStatus
 import com.example.core.UiText
 import com.example.core.YoutubeDlCoreEngine
@@ -93,6 +96,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val logs: StateFlow<List<LogEntry>> = DiagnosticLogger.entries
     val prefetchStatuses: StateFlow<Map<String, PrefetchStatus>> = prefetchCoordinator.statuses
 
+    private val _directStreamKeys = MutableStateFlow<Set<String>>(emptySet())
+    val directStreamKeys: StateFlow<Set<String>> = _directStreamKeys.asStateFlow()
+
     val runningDownloads: StateFlow<List<DownloadEntity>> = repository.runningDownloads
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -102,7 +108,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _snackbarEvents = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
     val snackbarEvents: SharedFlow<UiText> = _snackbarEvents.asSharedFlow()
 
+    private val pageMetaHints = LinkedHashMap<String, PageMetaHint>(24, 0.75f, true)
+    private val directStreams = LinkedHashMap<String, DirectMediaStream>(24, 0.75f, true)
+
     private var fetchJob: Job? = null
+    private var fastMetaJob: Job? = null
     private var activeSheetCanonicalKey: String? = null
     private var activeSheetRawUrl: String? = null
     private var browserPrefetchJob: Job? = null
@@ -140,7 +150,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (url.isNotBlank()) {
             _lastBrowserUrl.value = url
             if (MediaFormatters.isLikelyVideoPage(url)) {
-                scheduleBrowserPrefetch(url, debounceMs = 600L)
+                scheduleBrowserPrefetch(url, debounceMs = 200L)
             }
         }
     }
@@ -149,6 +159,86 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (url.isNotBlank() && MediaFormatters.isValidHttpUrl(url)) {
             _lastBrowserUrl.value = url
             scheduleBrowserPrefetch(url, debounceMs = 200L)
+        }
+    }
+
+    fun onBrowserPageMeta(
+        url: String,
+        title: String?,
+        thumbnailUrl: String?,
+        durationSeconds: Long?
+    ) {
+        if (!MediaFormatters.isValidHttpUrl(url)) return
+        val key = MediaPrefetchCoordinator.canonicalizeUrl(url)
+        if (key.isEmpty()) return
+        val existing = pageMetaHints[key]
+        val merged = PageMetaHint(
+            canonicalKey = key,
+            rawUrl = url,
+            title = title?.trim()?.takeIf { it.isNotBlank() } ?: existing?.title,
+            thumbnailUrl = thumbnailUrl?.trim()?.takeIf { it.startsWith("http") } ?: existing?.thumbnailUrl,
+            durationSeconds = durationSeconds?.takeIf { it > 0L } ?: existing?.durationSeconds,
+            uploader = existing?.uploader
+        )
+        pageMetaHints[key] = merged
+        trimMap(pageMetaHints, 20)
+
+        // Live-enrich an already-open Stage 1 preview or direct-stream sheet.
+        val currentSheet = _sheetState.value
+        if (currentSheet is SheetFetchState.Ready && activeSheetCanonicalKey == key &&
+            (currentSheet.isCheckingExact || currentSheet.isDirectStream)
+        ) {
+            _sheetState.value = currentSheet.copy(
+                media = currentSheet.media.copy(
+                    title = merged.title ?: currentSheet.media.title,
+                    thumbnailUrl = merged.thumbnailUrl ?: currentSheet.media.thumbnailUrl,
+                    durationSeconds = merged.durationSeconds ?: currentSheet.media.durationSeconds
+                )
+            )
+        }
+    }
+
+    fun onDirectStreamDetected(pageUrl: String, mediaUrl: String) {
+        val stream = FastMetadataProvider.buildDirectMediaStream(pageUrl, mediaUrl) ?: return
+        val key = stream.pageCanonicalKey
+        val existing = directStreams[key]
+        // Prefer direct MP4/WebM/M4A over HLS .m3u8 when both are observed on the same page.
+        if (existing != null && existing.mediaUrl == stream.mediaUrl) return
+        if (existing != null && existing.extension != "m3u8" && stream.extension == "m3u8") return
+
+        directStreams[key] = stream
+        trimMap(directStreams, 20)
+        _directStreamKeys.value = directStreams.keys.toSet()
+        DiagnosticLogger.info("Sniffer", "Direct ${stream.extension} stream detected on $key")
+
+        if (canAutoPrefetch()) {
+            viewModelScope.launch {
+                val size = FastMetadataProvider.probeContentLength(stream)
+                if (size != null && directStreams[key]?.mediaUrl == stream.mediaUrl) {
+                    val updated = stream.copy(sizeBytes = size)
+                    directStreams[key] = updated
+                    val currentSheet = _sheetState.value
+                    if (currentSheet is SheetFetchState.Ready &&
+                        activeSheetCanonicalKey == key &&
+                        currentSheet.isDirectStream
+                    ) {
+                        val hint = pageMetaHints[key]
+                        val defaultTitle = appContext.getString(R.string.default_video_title)
+                        val refreshed = FastMetadataProvider.buildDirectStreamMedia(updated, hint, defaultTitle)
+                        _sheetState.value = currentSheet.copy(
+                            media = refreshed,
+                            selectedFormatId = refreshed.formats.first().id
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun <K, V> trimMap(map: LinkedHashMap<K, V>, maxEntries: Int) {
+        while (map.size > maxEntries) {
+            val first = map.entries.firstOrNull()?.key ?: break
+            map.remove(first)
         }
     }
 
@@ -320,24 +410,118 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         activeSheetCanonicalKey = canonicalKey
         activeSheetRawUrl = url
         fetchJob?.cancel()
+        fastMetaJob?.cancel()
 
-        // Instant cache hit (0ms) — open sheet directly in Ready state without a loading flash.
+        // 1. Instant LRU cache hit (0ms) — verified real formats & sizes.
         val cachedMedia = prefetchCoordinator.getCached(url)
         if (cachedMedia != null) {
             val preferredId = pickDefaultFormatId(cachedMedia, preferences.settings.value.defaultQuality)
-            _sheetState.value = SheetFetchState.Ready(cachedMedia, preferredId)
+            _sheetState.value = SheetFetchState.Ready(
+                media = cachedMedia,
+                selectedFormatId = preferredId,
+                isCheckingExact = false
+            )
             return
         }
 
-        _sheetState.value = SheetFetchState.Loading(url)
+        // 2. Direct HTML5 MP4/M3U8 stream hit (0ms, zero Python startup for non-YouTube pages).
+        val directStream = if (!FastMetadataProvider.isYouTubeUrl(url)) directStreams[canonicalKey] else null
+        if (directStream != null) {
+            val hint = pageMetaHints[canonicalKey]
+            val defaultTitle = appContext.getString(R.string.default_video_title)
+            val directMedia = FastMetadataProvider.buildDirectStreamMedia(directStream, hint, defaultTitle)
+            _sheetState.value = SheetFetchState.Ready(
+                media = directMedia,
+                selectedFormatId = directMedia.formats.first().id,
+                isCheckingExact = false,
+                isDirectStream = true
+            )
+            if (directStream.sizeBytes == null && directStream.extension != "m3u8") {
+                fastMetaJob = viewModelScope.launch {
+                    val size = FastMetadataProvider.probeContentLength(directStream)
+                    if (size != null && activeSheetCanonicalKey == canonicalKey) {
+                        val updatedStream = directStream.copy(sizeBytes = size)
+                        directStreams[canonicalKey] = updatedStream
+                        val currentSheet = _sheetState.value
+                        if (currentSheet is SheetFetchState.Ready && currentSheet.isDirectStream) {
+                            val updatedMedia = FastMetadataProvider.buildDirectStreamMedia(
+                                updatedStream,
+                                pageMetaHints[canonicalKey],
+                                defaultTitle
+                            )
+                            _sheetState.value = currentSheet.copy(media = updatedMedia)
+                        }
+                    }
+                }
+            }
+            return
+        }
+
+        // 3. Two-stage instant preview: open immediately with Browser DOM / presets,
+        // then enrich with YouTube oEmbed (~200ms) and upgrade live when yt-dlp finishes.
+        val initialHint = pageMetaHints[canonicalKey]
+        val defaultTitle = appContext.getString(R.string.default_video_title)
+        val previewMedia = FastMetadataProvider.buildPreviewMedia(url, initialHint, defaultTitle)
+        val presetId = pickDefaultFormatId(previewMedia, preferences.settings.value.defaultQuality)
+        _sheetState.value = SheetFetchState.Ready(
+            media = previewMedia,
+            selectedFormatId = presetId,
+            isCheckingExact = true
+        )
+
+        if (FastMetadataProvider.isYouTubeUrl(url) &&
+            (initialHint?.title.isNullOrBlank() || initialHint?.thumbnailUrl.isNullOrBlank())
+        ) {
+            fastMetaJob = viewModelScope.launch {
+                val oembed = FastMetadataProvider.fetchYouTubeOEmbed(url) ?: return@launch
+                val prev = pageMetaHints[canonicalKey]
+                val merged = PageMetaHint(
+                    canonicalKey = canonicalKey,
+                    rawUrl = url,
+                    title = oembed.title ?: prev?.title,
+                    thumbnailUrl = oembed.thumbnailUrl ?: prev?.thumbnailUrl,
+                    durationSeconds = prev?.durationSeconds ?: oembed.durationSeconds,
+                    uploader = oembed.uploader ?: prev?.uploader
+                )
+                pageMetaHints[canonicalKey] = merged
+                trimMap(pageMetaHints, 20)
+                val currentSheet = _sheetState.value
+                if (activeSheetCanonicalKey == canonicalKey &&
+                    currentSheet is SheetFetchState.Ready &&
+                    currentSheet.isCheckingExact
+                ) {
+                    _sheetState.value = currentSheet.copy(
+                        media = currentSheet.media.copy(
+                            title = merged.title ?: currentSheet.media.title,
+                            thumbnailUrl = merged.thumbnailUrl ?: currentSheet.media.thumbnailUrl,
+                            uploader = merged.uploader ?: currentSheet.media.uploader
+                        )
+                    )
+                }
+            }
+        }
 
         fetchJob = viewModelScope.launch {
             val result = prefetchCoordinator.fetchOrJoin(url)
             if (activeSheetCanonicalKey != canonicalKey) return@launch
             result.fold(
-                onSuccess = { media ->
-                    val preferredId = pickDefaultFormatId(media, preferences.settings.value.defaultQuality)
-                    _sheetState.value = SheetFetchState.Ready(media, preferredId)
+                onSuccess = { realMedia ->
+                    val currentSheet = _sheetState.value
+                    val preservedId = if (currentSheet is SheetFetchState.Ready) {
+                        mapSelectionAcrossUpgrade(
+                            currentSelectedId = currentSheet.selectedFormatId,
+                            currentFormats = currentSheet.media.formats,
+                            newMedia = realMedia,
+                            defaultPref = preferences.settings.value.defaultQuality
+                        )
+                    } else {
+                        pickDefaultFormatId(realMedia, preferences.settings.value.defaultQuality)
+                    }
+                    _sheetState.value = SheetFetchState.Ready(
+                        media = realMedia,
+                        selectedFormatId = preservedId,
+                        isCheckingExact = false
+                    )
                 },
                 onFailure = { error ->
                     if (error !is kotlinx.coroutines.CancellationException) {
@@ -346,6 +530,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             )
         }
+    }
+
+    private fun mapSelectionAcrossUpgrade(
+        currentSelectedId: String,
+        currentFormats: List<AvailableFormat>,
+        newMedia: FetchedMedia,
+        defaultPref: DefaultQualityPref
+    ): String {
+        val chosen = currentFormats.firstOrNull { it.id == currentSelectedId }
+            ?: return pickDefaultFormatId(newMedia, defaultPref)
+        val realFormats = newMedia.formats
+        return when {
+            chosen.isAudioOnly -> realFormats.firstOrNull { it.isAudioOnly }?.id
+            chosen.height != null ->
+                realFormats.firstOrNull { !it.isAudioOnly && it.height == chosen.height }?.id
+                    ?: realFormats.filter { !it.isAudioOnly && (it.height ?: Int.MAX_VALUE) <= chosen.height }
+                        .maxByOrNull { it.height ?: 0 }?.id
+            else -> null
+        } ?: pickDefaultFormatId(newMedia, defaultPref)
     }
 
     fun selectSheetFormat(formatId: String) {
@@ -357,6 +560,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissSheet() {
         fetchJob?.cancel()
+        fastMetaJob?.cancel()
         activeSheetRawUrl?.let { prefetchCoordinator.demoteForegroundIfMatches(it) }
         activeSheetCanonicalKey = null
         activeSheetRawUrl = null

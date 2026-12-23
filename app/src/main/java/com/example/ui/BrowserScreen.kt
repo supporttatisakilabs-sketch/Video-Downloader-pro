@@ -7,6 +7,7 @@ import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.BorderStroke
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
+import com.example.core.FastMetadataProvider
 import com.example.core.MediaFormatters
 import com.example.core.MediaPrefetchCoordinator
 import com.example.core.PrefetchStatus
@@ -66,31 +68,53 @@ private const val SPA_URL_HOOK_JS = """
   window.__vdpUrlHookInstalled = true;
   var lastUrl = location.href;
   var lastPlayedUrl = '';
+  var lastMetaSig = '';
+  function sendMeta() {
+    if (!window.AndroidUrlBridge || !window.AndroidUrlBridge.onPageMeta) return;
+    var title = document.title || '';
+    var og = document.querySelector('meta[property="og:image"]') || document.querySelector('meta[name="twitter:image"]');
+    var thumb = og ? (og.getAttribute('content') || '') : '';
+    var v = document.querySelector('video');
+    var dur = (v && isFinite(v.duration) && v.duration > 0) ? Math.floor(v.duration) : 0;
+    var sig = location.href + '|' + title + '|' + thumb + '|' + dur;
+    if (sig !== lastMetaSig && (title || thumb || dur > 0)) {
+      lastMetaSig = sig;
+      window.AndroidUrlBridge.onPageMeta(location.href, title, thumb, dur);
+    }
+  }
   function notify() {
     if (location.href !== lastUrl) {
       lastUrl = location.href;
       lastPlayedUrl = '';
+      lastMetaSig = '';
       if (window.AndroidUrlBridge && window.AndroidUrlBridge.onUrlChanged) {
         window.AndroidUrlBridge.onUrlChanged(location.href);
       }
+      setTimeout(sendMeta, 250);
     }
   }
   var origPush = history.pushState;
   history.pushState = function() {
     var ret = origPush.apply(this, arguments);
-    setTimeout(notify, 50);
+    setTimeout(notify, 40);
     return ret;
   };
   var origReplace = history.replaceState;
   history.replaceState = function() {
     var ret = origReplace.apply(this, arguments);
-    setTimeout(notify, 50);
+    setTimeout(notify, 40);
     return ret;
   };
   window.addEventListener('popstate', notify);
   window.addEventListener('hashchange', notify);
+  document.addEventListener('loadedmetadata', function(e) {
+    if (e && e.target && e.target.tagName === 'VIDEO') {
+      sendMeta();
+    }
+  }, true);
   document.addEventListener('play', function(e) {
     if (e && e.target && e.target.tagName === 'VIDEO') {
+      sendMeta();
       if (location.href !== lastPlayedUrl) {
         lastPlayedUrl = location.href;
         if (window.AndroidUrlBridge && window.AndroidUrlBridge.onVideoPlay) {
@@ -99,13 +123,15 @@ private const val SPA_URL_HOOK_JS = """
       }
     }
   }, true);
-  setInterval(notify, 1000);
+  sendMeta();
+  setInterval(notify, 800);
 })();
 """
 
 private class UrlBridge(
     private val onChanged: (String) -> Unit,
-    private val onVideoPlay: (String) -> Unit
+    private val onVideoPlay: (String) -> Unit,
+    private val onPageMeta: (String, String?, String?, Long?) -> Unit
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -122,6 +148,14 @@ private class UrlBridge(
             mainHandler.post { onVideoPlay(url) }
         }
     }
+
+    @JavascriptInterface
+    fun onPageMeta(url: String?, title: String?, thumb: String?, durationSec: Long) {
+        if (!url.isNullOrBlank()) {
+            val dur = durationSec.takeIf { it > 0L }
+            mainHandler.post { onPageMeta(url, title, thumb, dur) }
+        }
+    }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -131,9 +165,12 @@ fun BrowserScreen(
     pendingTargetUrl: String?,
     onUrlChanged: (String) -> Unit,
     onVideoPlayDetected: (String) -> Unit,
+    onPageMetaDetected: (String, String?, String?, Long?) -> Unit,
+    onDirectStreamDetected: (String, String) -> Unit,
     onTargetUrlConsumed: () -> Unit,
     isEngineReady: Boolean,
     prefetchStatuses: Map<String, PrefetchStatus>,
+    directStreamKeys: Set<String>,
     onDownloadCurrentUrl: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -144,6 +181,8 @@ fun BrowserScreen(
     var loadProgress by remember { mutableIntStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
+    val latestPageUrlRef = remember { java.util.concurrent.atomic.AtomicReference(startUrl) }
 
     val webView = remember(context) {
         WebView(context).apply {
@@ -159,6 +198,7 @@ fun BrowserScreen(
             addJavascriptInterface(
                 UrlBridge(
                     onChanged = { spaUrl ->
+                        latestPageUrlRef.set(spaUrl)
                         currentUrl = spaUrl
                         addressInput = spaUrl
                         onUrlChanged(spaUrl)
@@ -166,10 +206,14 @@ fun BrowserScreen(
                         canGoForward = this.canGoForward()
                     },
                     onVideoPlay = { playedUrl ->
+                        latestPageUrlRef.set(playedUrl)
                         currentUrl = playedUrl
                         addressInput = playedUrl
                         playingVideoCanonicalUrl = MediaPrefetchCoordinator.canonicalizeUrl(playedUrl)
                         onVideoPlayDetected(playedUrl)
+                    },
+                    onPageMeta = { metaUrl, title, thumb, durationSec ->
+                        onPageMetaDetected(metaUrl, title, thumb, durationSec)
                     }
                 ),
                 "AndroidUrlBridge"
@@ -190,18 +234,36 @@ fun BrowserScreen(
                     return scheme != "http" && scheme != "https"
                 }
 
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): WebResourceResponse? {
+                    val reqUrl = request?.url?.toString()
+                    if (!reqUrl.isNullOrBlank() && FastMetadataProvider.isDirectMediaUrl(reqUrl)) {
+                        val pageUrl = latestPageUrlRef.get().orEmpty()
+                        if (pageUrl.isNotBlank()) {
+                            mainHandler.post { onDirectStreamDetected(pageUrl, reqUrl) }
+                        }
+                    }
+                    // Strictly non-blocking read-only observation.
+                    return null
+                }
+
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     if (!url.isNullOrBlank()) {
+                        latestPageUrlRef.set(url)
                         currentUrl = url
                         addressInput = url
                         onUrlChanged(url)
                     }
                     canGoBack = view?.canGoBack() == true
                     canGoForward = view?.canGoForward() == true
+                    view?.evaluateJavascript(SPA_URL_HOOK_JS, null)
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     if (!url.isNullOrBlank()) {
+                        latestPageUrlRef.set(url)
                         currentUrl = url
                         addressInput = url
                         onUrlChanged(url)
@@ -213,12 +275,14 @@ fun BrowserScreen(
 
                 override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
                     if (!url.isNullOrBlank()) {
+                        latestPageUrlRef.set(url)
                         currentUrl = url
                         addressInput = url
                         onUrlChanged(url)
                     }
                     canGoBack = view?.canGoBack() == true
                     canGoForward = view?.canGoForward() == true
+                    view?.evaluateJavascript(SPA_URL_HOOK_JS, null)
                 }
             }
             loadUrl(startUrl)
@@ -227,6 +291,7 @@ fun BrowserScreen(
 
     LaunchedEffect(pendingTargetUrl) {
         if (!pendingTargetUrl.isNullOrBlank()) {
+            latestPageUrlRef.set(pendingTargetUrl)
             addressInput = pendingTargetUrl
             currentUrl = pendingTargetUrl
             onUrlChanged(pendingTargetUrl)
@@ -246,9 +311,11 @@ fun BrowserScreen(
         MediaPrefetchCoordinator.canonicalizeUrl(currentUrl)
     }
     val prefetchStatus = prefetchStatuses[canonicalCurrentUrl] ?: PrefetchStatus.Idle
-    val isVideoPage = remember(currentUrl, canonicalCurrentUrl, playingVideoCanonicalUrl) {
+    val hasDirectStream = canonicalCurrentUrl in directStreamKeys
+    val isVideoPage = remember(currentUrl, canonicalCurrentUrl, playingVideoCanonicalUrl, hasDirectStream) {
         MediaFormatters.isLikelyVideoPage(currentUrl) ||
-            playingVideoCanonicalUrl == canonicalCurrentUrl
+            playingVideoCanonicalUrl == canonicalCurrentUrl ||
+            hasDirectStream
     }
 
     val navigateToInput = {

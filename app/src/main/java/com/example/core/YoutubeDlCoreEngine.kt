@@ -128,8 +128,11 @@ class YoutubeDlCoreEngine(context: Context) {
             val request = YoutubeDLRequest(url).apply {
                 addOption("--dump-single-json")
                 addOption("--no-playlist")
-                addOption("--no-warnings")
-                addOption("--no-write-subs")
+                applyFastNetworkAndCacheOptions(
+                    request = this,
+                    socketTimeoutSec = 10,
+                    includeMetadataSkips = true
+                )
             }
             val response = YoutubeDL.getInstance().execute(
                 request = request,
@@ -443,6 +446,11 @@ class YoutubeDlCoreEngine(context: Context) {
             addOption("--no-mtime")
             addOption("--newline")
             addOption("--progress")
+            applyFastNetworkAndCacheOptions(
+                request = this,
+                socketTimeoutSec = 15,
+                includeMetadataSkips = false
+            )
             addOption("-f", formatSelector)
             if (isAudioOnly) {
                 addOption("-x")
@@ -578,5 +586,33 @@ class YoutubeDlCoreEngine(context: Context) {
 
         return candidates.firstOrNull { it.extension.equals(preferredExtension, ignoreCase = true) }
             ?: candidates.maxByOrNull { it.lastModified() }
+    }
+
+    /**
+     * Shared speed flags: persistent player-JS cache dir, forced IPv4 (avoids mobile IPv6 hangs),
+     * bounded socket timeout, config skip, and non-quality metadata skips on info fetches.
+     */
+    private fun applyFastNetworkAndCacheOptions(
+        request: YoutubeDLRequest,
+        socketTimeoutSec: Int,
+        includeMetadataSkips: Boolean
+    ) {
+        val cacheDir = File(appContext.cacheDir, "ytdlp_cache").apply {
+            if (!exists()) mkdirs()
+        }
+        request.addOption("--cache-dir", cacheDir.absolutePath)
+        request.addOption("--force-ipv4")
+        request.addOption("--socket-timeout", socketTimeoutSec.toString())
+        request.addOption("--ignore-config")
+        request.addOption("--no-warnings")
+        if (includeMetadataSkips) {
+            request.addOption("--skip-download")
+            request.addOption("--no-write-thumbnail")
+            request.addOption("--no-write-auto-subs")
+            request.addOption("--no-write-subs")
+            request.addOption("--no-write-info-json")
+            // Preserves all real video resolutions (including DASH 1080p/720p) while skipping slow extras.
+            request.addOption("--extractor-args", "youtube:skip=translated_subs,comments")
+        }
     }
 }

@@ -18,11 +18,14 @@ data class AvailableFormat(
     val isAudioOnly: Boolean,
     val sourceExt: String? = null,
     val needsMerge: Boolean = false,
-    val isFallbackBestVideo: Boolean = false
+    val isFallbackBestVideo: Boolean = false,
+    val isPreset: Boolean = false,
+    val isDirectStream: Boolean = false
 ) {
     fun storageLabelKey(): String = when {
         isAudioOnly -> "audio_m4a"
         height != null -> "${height}p MP4"
+        isDirectStream -> "direct_${(sourceExt ?: extension).uppercase()}"
         else -> "best_mp4"
     }
 }

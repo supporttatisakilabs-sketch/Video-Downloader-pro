@@ -107,10 +107,16 @@
     <!-- Format bottom sheet & dynamic format labels -->
     <string name="sheet_title">ডাউনলোড কোয়ালিটি নির্বাচন</string>
     <string name="sheet_fetching">ভিডিও তথ্য ও উপলব্ধ কোয়ালিটি আনা হচ্ছে…</string>
+    <string name="sheet_checking_exact">সঠিক কোয়ালিটি ও সাইজ যাচাই হচ্ছে…</string>
+    <string name="sheet_direct_stream_badge">ডিরেক্ট স্ট্রিম পাওয়া গেছে — তাৎক্ষণিক ডাউনলোড</string>
+    <string name="size_checking">যাচাই হচ্ছে…</string>
     <string name="sheet_close">বন্ধ করুন</string>
     <string name="format_best_mp4">সর্বোচ্চ উপলব্ধ MP4</string>
     <string name="format_video_height_mp4">%1$dp MP4</string>
+    <string name="format_direct_video">ডিরেক্ট ভিডিও (%1$s)</string>
     <string name="format_detail_merge">ভিডিও + অডিও মার্জ • MP4</string>
+    <string name="format_detail_preset">দ্রুত প্রিসেট • সেরা মিলানো স্ট্রিম নেবে</string>
+    <string name="format_detail_direct">ডিরেক্ট স্ট্রিম • %1$s</string>
     <string name="format_detail_source">সোর্স: %1$s</string>
     <string name="format_detail_merge_tag">মার্জ</string>
     <string name="format_detail_audio_m4a">FFmpeg এক্সট্র্যাক্ট • M4A</string>
